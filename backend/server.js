@@ -6,25 +6,30 @@ app.use(cors({ origin: true, methods: ['GET','POST'], allowedHeaders: ['Content-
 app.use(express.json({ limit: '8mb' }));
 
 const PORT = process.env.PORT || 8080;
-const KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
+const KEY = process.env.OPENROUTER_API_KEY;
+const MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 
-app.get('/health', (_, res) => res.json({ ok: true }));
+app.get('/health', (_, res) => res.json({ ok: true, provider: 'openrouter', configured: Boolean(KEY) }));
 
 async function ask(prompt) {
-  if (!KEY) throw Object.assign(new Error('服务器尚未配置 GEMINI_API_KEY'), { status: 503 });
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`;
-  const r = await fetch(url, {
+  if (!KEY) throw Object.assign(new Error('服务器还没有配置免费的 OpenRouter API Key'), { status: 503 });
+  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Authorization': `Bearer ${KEY}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': 'https://github.com/li13268027538-stack/Li',
+      'X-Title': '短剧工厂'
+    },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7 }
+      model: MODEL,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.7
     })
   });
   const j = await r.json();
-  if (!r.ok) throw Object.assign(new Error(j.error?.message || '模型请求失败'), { status: r.status });
-  return j.candidates?.[0]?.content?.parts?.map(x => x.text || '').join('') || '';
+  if (!r.ok) throw Object.assign(new Error(j.error?.message || '免费模型暂时不可用，请稍后重试'), { status: r.status });
+  return j.choices?.[0]?.message?.content || '';
 }
 
 app.post('/api/script/adapt', async (req, res) => {
