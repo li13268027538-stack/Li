@@ -59,4 +59,14 @@ app.post('/api/storyboards/generate', async (req, res) => {
   } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
 });
 
+
+app.post('/api/media/prompts', async (req, res) => {
+  try {
+    const { story = '' } = req.body || {};
+    if (!story.trim()) return res.status(400).json({ error: '请先粘贴剧本或分镜' });
+    const text = await ask(`你是影视美术指导。请根据以下短剧内容，输出可直接用于AI绘图工具的中文提示词。分为：1.主要人物定妆照（每个角色一条，强调服装发型和外貌一致性）；2.关键场景图（每个场景一条）；3.每个分镜的画面提示词。每条提示词写清楚竖屏9:16、构图、光线、镜头、风格，并避免文字水印。只输出可复制的提示词。故事/分镜：${story}`);
+    res.json({ text });
+  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+});
+
 app.listen(PORT, () => console.log('API listening on ' + PORT));
