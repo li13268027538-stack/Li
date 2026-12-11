@@ -1,0 +1,6 @@
+{
+  "name": "JellyfishMobileStarter",
+  "version": "0.4.0",
+  "description": "Android WebView starter for a simplified Chinese short-drama studio",
+  "note": "UI prototype. AI backend must be deployed separately; image/video generation is not connected."
+}
