@@ -19,7 +19,7 @@ async function ask(prompt) {
       'Authorization': `Bearer ${KEY}`,
       'Content-Type': 'application/json',
       'HTTP-Referer': 'https://github.com/li13268027538-stack/Li',
-      'X-Title': '短剧工厂'
+      'X-Title': 'Jellyfish Mobile Studio'
     },
     body: JSON.stringify({
       model: MODEL,
