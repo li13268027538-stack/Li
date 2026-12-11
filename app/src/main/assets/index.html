@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111827"><title>短剧工厂</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f5f7fb;font:16px system-ui,sans-serif}header{padding:22px 18px;background:linear-gradient(140deg,#282052,#111827)}h1{font-size:25px;margin:7px 0}main{padding:14px 15px 90px;max-width:650px;margin:auto}.card{background:#151d31;border:1px solid #2b3854;border-radius:16px;padding:15px;margin:12px 0}button{border:0;border-radius:12px;background:#8172f5;color:white;padding:13px;font-weight:650;font-size:15px;width:100%;margin:6px 0}input,textarea{width:100%;margin:8px 0 12px;padding:13px;border-radius:12px;border:1px solid #2b3854;background:#0e1729;color:white;font:inherit}textarea{min-height:120px}.muted{color:#aab4c8;font-size:13px}.nav{position:fixed;bottom:0;left:0;right:0;background:#10182a;display:flex;justify-content:space-around;padding:8px}.nav button{background:transparent;color:#c7c0ff;font-size:12px;padding:8px 2px}.hidden{display:none}.item{padding:10px;background:#202b43;border-radius:10px;margin:8px 0;white-space:pre-wrap}
+</style></head><body>
+<header><small>JELLYFISH · MOBILE STUDIO</small><h1>短剧工厂</h1><div class="muted">把一个故事，慢慢做成一部短剧。</div></header>
+<main>
+<section id="home"><div class="card"><b>开始创作</b><p class="muted">从剧本、人物到分镜，逐步整理你的短剧。</p><button onclick="show('script')">＋ 新建短剧项目</button></div><div class="card"><b>我的项目</b><div id="projects" class="muted">还没有项目</div></div></section>
+<section id="script" class="hidden"><h2>① 剧本</h2><div class="card"><label>短剧名称</label><input id="title" placeholder="例如：雾海来信"><label>故事 / 小说原文</label><textarea id="story" placeholder="把故事粘贴在这里"></textarea><button onclick="saveProject()">保存项目</button><p class="muted">当前版本先保存故事。AI 改编功能尚未连接。</p></div></section>
+<section id="people" class="hidden"><h2>② 人物</h2><div class="card"><input id="person" placeholder="人物名称"><textarea id="desc" placeholder="外貌、性格、服装、人物关系"></textarea><button onclick="savePerson()">保存人物</button><div id="peopleList"></div><p class="muted">人物图片生成功能尚未接入。</p></div></section>
+<section id="boards" class="hidden"><h2>③ 分镜</h2><div class="card"><input id="scene" placeholder="场景名称"><textarea id="shot" placeholder="镜头画面、人物动作、机位、光线"></textarea><button onclick="saveShot()">保存分镜</button><div id="shots"></div></div></section>
+<section id="settings" class="hidden"><h2>设置</h2><div class="card"><p class="muted">项目数据保存在本机。AI 文本、图片和视频服务尚未连接。请勿把 API 密钥写入 APK。</p><button onclick="exportData()">导出项目 JSON</button></div></section>
+</main><nav class="nav"><button onclick="show('home')">首页</button><button onclick="show('script')">剧本</button><button onclick="show('people')">人物</button><button onclick="show('boards')">分镜</button><button onclick="show('settings')">设置</button></nav>
+<script>
+let d=JSON.parse(localStorage.getItem('jf_mobile')||'{"projects":[],"people":[],"shots":[]}');
+function persist(){localStorage.setItem('jf_mobile',JSON.stringify(d));render()}
+function show(id){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveProject(){let t=title.value.trim();if(!t)return alert('请填写短剧名称');let p=d.projects.find(x=>x.title===t);if(p)p.story=story.value;else d.projects.unshift({title:t,story:story.value});persist();alert('已保存在本机');show('home')}
+function savePerson(){if(!person.value.trim())return alert('请填写人物名称');d.people.push({name:person.value,desc:desc.value});person.value='';desc.value='';persist()}
+function saveShot(){if(!scene.value.trim()||!shot.value.trim())return alert('请填写场景和镜头');d.shots.push({scene:scene.value,shot:shot.value});scene.value='';shot.value='';persist()}
+function render(){projects.innerHTML=d.projects.map(p=>'<div class="item"><b>'+esc(p.title)+'</b><br>'+esc(p.story)+'</div>').join('')||'还没有项目';peopleList.innerHTML=d.people.map(p=>'<div class="item"><b>'+esc(p.name)+'</b><br>'+esc(p.desc)+'</div>').join('');shots.innerHTML=d.shots.map((s,i)=>'<div class="item">镜头 '+(i+1)+' · '+esc(s.scene)+'<br>'+esc(s.shot)+'</div>').join('')}
+function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.href=u;a.download='jellyfish-projects.json';a.click();URL.revokeObjectURL(u)}
+render();
+</script></body></html>
